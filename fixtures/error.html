@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>framecheck fixture — error</title>
+  <style>
+    body { margin: 0; background: #111; display: grid; place-items: center; height: 100vh; }
+    canvas { display: block; background: #1b2230; }
+  </style>
+</head>
+<body>
+  <canvas id="c" width="320" height="240"></canvas>
+  <script>
+    const canvas = document.getElementById("c");
+    const ctx = canvas.getContext("2d");
+    const start = performance.now();
+    function frame(now) {
+      const t = (now - start) / 1000;
+      ctx.fillStyle = "#1b2230";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const x = 160 + Math.cos(t * 4) * 90;
+      ctx.fillStyle = "#ff5e57";
+      ctx.beginPath();
+      ctx.arc(x, 120, 24, 0, Math.PI * 2);
+      ctx.fill();
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+    console.error("fixture console error: simulated failure");
+    setTimeout(() => {
+      throw new Error("fixture pageerror: simulated uncaught exception");
+    }, 50);
+  </script>
+</body>
+</html>

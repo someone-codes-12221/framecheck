@@ -1,0 +1,54 @@
+{
+  "name": "framecheck",
+  "version": "0.1.0",
+  "description": "Engine-agnostic <canvas> and WebGL visual verification CLI with contact-sheet generation, blank/frozen frame detection, pixel diffing, and MCP server mode.",
+  "license": "MIT",
+  "type": "module",
+  "keywords": [
+    "canvas",
+    "webgl",
+    "pixijs",
+    "phaser",
+    "threejs",
+    "playwright",
+    "visual-testing",
+    "mcp",
+    "model-context-protocol",
+    "cli",
+    "qa"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/someone-codes-12221/framecheck.git"
+  },
+  "homepage": "https://github.com/someone-codes-12221/framecheck#readme",
+  "bugs": {
+    "url": "https://github.com/someone-codes-12221/framecheck/issues"
+  },
+  "bin": {
+    "framecheck": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && tsc -p tsconfig.test.json && node --test .test-dist/tests/*.test.js",
+    "dev": "tsc --watch",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "playwright-core": "^1.51.0",
+    "pngjs": "^7.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "@types/pngjs": "^6.0.5",
+    "typescript": "^5.8.0"
+  }
+}

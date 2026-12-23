@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.test-dist/
+*.log
+framecheck-sheet.png
+framecheck-diff.png
+framecheck_Master_Context.md
+CONTEXT.md
+.DS_Store
