@@ -35,8 +35,8 @@ npx github:someone-codes-12221/framecheck fixtures/animated.html --frames 4 --in
 Usage:
   framecheck <url> [--frames 6] [--interval-ms 250] [--selector canvas]
                    [--width 1280] [--height 720] [--out framecheck-sheet.png]
-                   [--cols 3] [--fail-on-blank] [--fail-on-freeze]
-                   [--fail-on-error] [--json]
+                   [--cols 3] [--click <selector>] [--wait-ms 0]
+                   [--fail-on-blank] [--fail-on-freeze] [--fail-on-error] [--json]
   framecheck diff <baseline.png> <current.png> [--out framecheck-diff.png]
                   [--threshold 0.05] [--json]
   framecheck mcp
@@ -51,6 +51,14 @@ Options:
   -v, --version   Show version and exit
 ```
 
+### Start Screens / Menus
+
+Use `--click` and `--wait-ms` to dismiss a title overlay or start button before capturing frames:
+
+```bash
+npx -y github:someone-codes-12221/framecheck http://localhost:5173 --click "#title-play-btn" --wait-ms 500 --json
+```
+
 ### Exit Codes
 
 | Code | Meaning |
@@ -61,7 +69,7 @@ Options:
 
 ## MCP Server Mode
 
-Add `framecheck` to your MCP client configuration (exposes `framecheck` and `framecheck_diff` tools over newline-delimited JSON-RPC 2.0 stdio):
+Add `framecheck` to your MCP client configuration (exposes `framecheck` — including `click` and `waitMs` — and `framecheck_diff` tools over newline-delimited JSON-RPC 2.0 stdio):
 
 ```json
 {

@@ -36,6 +36,10 @@ export interface CheckConfig {
   freezeThreshold: number;
   /** Maximum fraction (0..1) of changed pixels allowed in baseline diff mode. */
   diffThreshold: number;
+  /** Optional CSS selector to click after page load before capturing frames. */
+  click?: string;
+  /** Optional delay in ms after load (and after --click) before capturing frames. */
+  waitMs: number;
 }
 
 export interface DiffConfig {
@@ -84,6 +88,7 @@ export const DEFAULT_CHECK_CONFIG: Omit<CheckConfig, "target"> = {
   blankThreshold: 0.005,
   freezeThreshold: 0.001,
   diffThreshold: 0.05,
+  waitMs: 0,
 };
 
 export const DEFAULT_DIFF_CONFIG: Omit<DiffConfig, "baseline" | "current"> = {
@@ -109,6 +114,12 @@ function assertPositiveInt(name: string, value: number): void {
 function assertNonNegativeNumber(name: string, value: number): void {
   if (!Number.isFinite(value) || value < 0) {
     throw new ConfigValidationError(`${name} must be a non-negative finite number, got ${value}`);
+  }
+}
+
+function assertWaitMs(value: number): void {
+  if (!Number.isInteger(value) || value < 0 || value > 30000) {
+    throw new ConfigValidationError(`waitMs must be an integer between 0 and 30000, got ${value}`);
   }
 }
 
@@ -139,6 +150,10 @@ export function validateCheckConfig(
 ): CheckConfig {
   assertNonEmptyString("target", input.target);
 
+  if (input.click !== undefined) {
+    assertNonEmptyString("click", input.click);
+  }
+
   const frames = input.frames ?? DEFAULT_CHECK_CONFIG.frames;
   const cfg: CheckConfig = {
     ...DEFAULT_CHECK_CONFIG,
@@ -146,6 +161,7 @@ export function validateCheckConfig(
     frames,
     cols: input.cols ?? Math.ceil(Math.sqrt(Math.max(1, frames))),
     target: input.target.trim(),
+    ...(input.click !== undefined ? { click: input.click.trim() } : {}),
   };
 
   assertPositiveInt("frames", cfg.frames);
@@ -159,6 +175,7 @@ export function validateCheckConfig(
   assertUnitInterval("blankThreshold", cfg.blankThreshold);
   assertUnitInterval("freezeThreshold", cfg.freezeThreshold);
   assertUnitInterval("diffThreshold", cfg.diffThreshold);
+  assertWaitMs(cfg.waitMs);
 
   return cfg;
 }

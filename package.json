@@ -1,6 +1,6 @@
 {
   "name": "framecheck",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Engine-agnostic <canvas> and WebGL visual verification CLI with contact-sheet generation, blank/frozen frame detection, pixel diffing, and MCP server mode.",
   "license": "MIT",
   "type": "module",

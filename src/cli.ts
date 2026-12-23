@@ -18,8 +18,8 @@ const HELP_TEXT = `framecheck — engine-agnostic <canvas> and WebGL visual veri
 Usage:
   framecheck <url> [--frames 6] [--interval-ms 250] [--selector canvas]
                    [--width 1280] [--height 720] [--out framecheck-sheet.png]
-                   [--cols 3] [--fail-on-blank] [--fail-on-freeze]
-                   [--fail-on-error] [--json]
+                   [--cols 3] [--click <selector>] [--wait-ms 0]
+                   [--fail-on-blank] [--fail-on-freeze] [--fail-on-error] [--json]
   framecheck diff <baseline.png> <current.png> [--out framecheck-diff.png]
                   [--threshold 0.05] [--json]
   framecheck mcp
@@ -152,6 +152,12 @@ async function main(argv: readonly string[]): Promise<number> {
           break;
         case "--cols":
           partial.cols = parseIntFlag(arg, args[++i]);
+          break;
+        case "--click":
+          partial.click = parseStringFlag(arg, args[++i]);
+          break;
+        case "--wait-ms":
+          partial.waitMs = parseIntFlag(arg, args[++i]);
           break;
         case "--fail-on-blank":
           partial.failOnBlank = true;

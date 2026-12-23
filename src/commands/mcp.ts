@@ -29,7 +29,7 @@ interface JsonRpcRequest {
 }
 
 const PROTOCOL_VERSION = "2024-11-05";
-const SERVER_INFO = { name: "framecheck", version: "0.1.0" };
+const SERVER_INFO = { name: "framecheck", version: "0.2.0" };
 
 const TOOLS = [
   {
@@ -46,7 +46,9 @@ const TOOLS = [
         width: { type: "number", description: "Viewport width (default: 1280)" },
         height: { type: "number", description: "Viewport height (default: 720)" },
         out: { type: "string", description: "Output path for contact-sheet PNG" },
-        cols: { type: "number", description: "Contact-sheet grid columns (default: 3)" },
+        cols: { type: "number", description: "Contact-sheet grid columns (default: auto)" },
+        click: { type: "string", description: "Optional CSS selector to click before capture" },
+        waitMs: { type: "number", description: "Optional delay in ms after load/click before capture (default: 0)" },
       },
       required: ["url"],
     },
@@ -94,6 +96,15 @@ async function handleToolCall(
       return;
     }
 
+    if (rawArgs.click !== undefined && typeof rawArgs.click !== "string") {
+      sendError(id, -32602, "Invalid params: 'click' must be a string");
+      return;
+    }
+    if (rawArgs.waitMs !== undefined && typeof rawArgs.waitMs !== "number") {
+      sendError(id, -32602, "Invalid params: 'waitMs' must be a number");
+      return;
+    }
+
     try {
       const config = validateCheckConfig({
         target: url,
@@ -104,6 +115,8 @@ async function handleToolCall(
         ...(typeof rawArgs.height === "number" ? { height: rawArgs.height } : {}),
         ...(typeof rawArgs.out === "string" ? { out: rawArgs.out } : {}),
         ...(typeof rawArgs.cols === "number" ? { cols: rawArgs.cols } : {}),
+        ...(typeof rawArgs.click === "string" ? { click: rawArgs.click } : {}),
+        ...(typeof rawArgs.waitMs === "number" ? { waitMs: rawArgs.waitMs } : {}),
         json: true,
       });
 

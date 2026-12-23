@@ -165,6 +165,21 @@ export async function captureFrames(config: CheckConfig): Promise<CaptureResult>
     // Give the page a brief moment to run initial draw / requestAnimationFrame
     await page.waitForTimeout(100);
 
+    if (config.click !== undefined) {
+      try {
+        const target = page.locator(config.click).first();
+        await target.waitFor({ state: "visible", timeout: 5000 });
+        await target.click({ timeout: 5000 });
+      } catch (err) {
+        const detail = err instanceof Error ? err.message : String(err);
+        throw new Error(`Failed to click selector "${config.click}": ${detail}`);
+      }
+    }
+
+    if (config.waitMs > 0) {
+      await page.waitForTimeout(config.waitMs);
+    }
+
     let canvasHandle: ElementHandle<Element> | null = null;
     if (config.selector && config.selector !== "canvas") {
       canvasHandle = await page.$(config.selector);

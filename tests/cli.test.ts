@@ -126,6 +126,69 @@ describe("framecheck check CLI fixtures", () => {
     assert.ok(report.consoleErrors.length >= 1);
     assert.ok(report.pageErrors.length >= 1);
   });
+
+  it("start-screen.html with --click #start-btn --wait-ms 200 exits 0", () => {
+    const out = join(tempDir, "start-screen-pass.png");
+    const res = runCli([
+      "fixtures/start-screen.html",
+      "--click",
+      "#start-btn",
+      "--wait-ms",
+      "200",
+      "--frames",
+      "4",
+      "--interval-ms",
+      "100",
+      "--out",
+      out,
+      "--json",
+    ]);
+    assert.equal(res.status, 0, res.stderr);
+    const report = JSON.parse(res.stdout.trim()) as {
+      passed: boolean;
+      canvasFound: boolean;
+      frozen: boolean;
+      blankFrames: number[];
+    };
+    assert.equal(report.passed, true);
+    assert.equal(report.canvasFound, true);
+    assert.equal(report.frozen, false);
+    assert.deepEqual(report.blankFrames, []);
+  });
+
+  it("start-screen.html without --click exits 1 and flags frozen", () => {
+    const out = join(tempDir, "start-screen-frozen.png");
+    const res = runCli([
+      "fixtures/start-screen.html",
+      "--frames",
+      "3",
+      "--interval-ms",
+      "60",
+      "--out",
+      out,
+      "--json",
+    ]);
+    assert.equal(res.status, 1, res.stderr);
+    const report = JSON.parse(res.stdout.trim()) as { passed: boolean; frozen: boolean };
+    assert.equal(report.passed, false);
+    assert.equal(report.frozen, true);
+  });
+
+  it("start-screen.html with --click #missing-btn exits 2", () => {
+    const out = join(tempDir, "start-screen-missing.png");
+    const res = runCli([
+      "fixtures/start-screen.html",
+      "--click",
+      "#missing-btn",
+      "--frames",
+      "3",
+      "--interval-ms",
+      "60",
+      "--out",
+      out,
+    ]);
+    assert.equal(res.status, 2);
+  });
 });
 
 describe("framecheck mcp stdio server", () => {
@@ -146,7 +209,14 @@ describe("framecheck mcp stdio server", () => {
         method: "tools/call",
         params: {
           name: "framecheck",
-          arguments: { url: "fixtures/animated.html", frames: 3, intervalMs: 80, out: mcpSheet },
+          arguments: {
+            url: "fixtures/start-screen.html",
+            click: "#start-btn",
+            waitMs: 150,
+            frames: 3,
+            intervalMs: 80,
+            out: mcpSheet,
+          },
         },
       },
       {
@@ -175,13 +245,20 @@ describe("framecheck mcp stdio server", () => {
 
     assert.equal(parsed[0]?.id, 1);
     assert.equal(parsed[1]?.id, 2);
-    const tools = (parsed[1]?.result?.tools as Array<{ name: string }>) ?? [];
+    const tools =
+      (parsed[1]?.result?.tools as Array<{
+        name: string;
+        inputSchema?: { properties?: Record<string, unknown> };
+      }>) ?? [];
     assert.deepEqual(
       tools.map((t) => t.name),
       ["framecheck", "framecheck_diff"]
     );
+    assert.ok(tools[0]?.inputSchema?.properties?.click);
+    assert.ok(tools[0]?.inputSchema?.properties?.waitMs);
 
     assert.equal(parsed[2]?.id, 3);
+    assert.equal(parsed[2]?.result?.isError, false);
     const checkContent = (parsed[2]?.result?.content as Array<{ type: string }>) ?? [];
     assert.equal(checkContent[0]?.type, "text");
     assert.equal(checkContent[1]?.type, "image");

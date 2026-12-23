@@ -61,10 +61,32 @@ describe("config validation", () => {
     assert.equal(cfg.height, 720);
     assert.equal(cfg.out, "framecheck-sheet.png");
     assert.equal(cfg.cols, 3);
+    assert.equal(cfg.waitMs, 0);
+    assert.equal(cfg.click, undefined);
+
+    const withClick = validateCheckConfig({
+      target: "http://localhost:5173",
+      click: "  #start-btn  ",
+      waitMs: 500,
+    });
+    assert.equal(withClick.click, "#start-btn");
+    assert.equal(withClick.waitMs, 500);
   });
 
   it("rejects empty target and invalid numeric fields", () => {
     assert.throws(() => validateCheckConfig({ target: "   " }), ConfigValidationError);
+    assert.throws(
+      () => validateCheckConfig({ target: "http://localhost:5173", click: "   " }),
+      ConfigValidationError
+    );
+    assert.throws(
+      () => validateCheckConfig({ target: "http://localhost:5173", waitMs: -1 }),
+      ConfigValidationError
+    );
+    assert.throws(
+      () => validateCheckConfig({ target: "http://localhost:5173", waitMs: 30001 }),
+      ConfigValidationError
+    );
     assert.throws(
       () => validateCheckConfig({ target: "http://localhost:5173", frames: 0 }),
       ConfigValidationError

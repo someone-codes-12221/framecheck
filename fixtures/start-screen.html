@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>framecheck fixture — start screen</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #14171f;
+      color: #eceff4;
+      font-family: monospace;
+      height: 100vh;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+    #overlay {
+      position: fixed;
+      inset: 0;
+      background: #14171f;
+      display: grid;
+      place-items: center;
+      z-index: 10;
+    }
+    #start-btn {
+      padding: 14px 28px;
+      font-size: 18px;
+      font-family: monospace;
+      background: #4f9cff;
+      color: #0b0e14;
+      border: 0;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    #game {
+      display: none;
+      background: #1b2230;
+    }
+  </style>
+</head>
+<body>
+  <div id="overlay">
+    <button id="start-btn" type="button">START</button>
+  </div>
+  <canvas id="game" width="320" height="240"></canvas>
+  <script>
+    const overlay = document.getElementById("overlay");
+    const startBtn = document.getElementById("start-btn");
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+
+    startBtn.addEventListener("click", () => {
+      overlay.style.display = "none";
+      canvas.style.display = "block";
+      const start = performance.now();
+      function frame(now) {
+        const t = (now - start) / 1000;
+        ctx.fillStyle = "#1b2230";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const x = 160 + Math.cos(t * 4) * 90;
+        const y = 120 + Math.sin(t * 3) * 60;
+        ctx.fillStyle = "#88c0d0";
+        ctx.beginPath();
+        ctx.arc(x, y, 26, 0, Math.PI * 2);
+        ctx.fill();
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    });
+  </script>
+</body>
+</html>
