@@ -139,9 +139,12 @@ export function validateCheckConfig(
 ): CheckConfig {
   assertNonEmptyString("target", input.target);
 
+  const frames = input.frames ?? DEFAULT_CHECK_CONFIG.frames;
   const cfg: CheckConfig = {
     ...DEFAULT_CHECK_CONFIG,
     ...input,
+    frames,
+    cols: input.cols ?? Math.ceil(Math.sqrt(Math.max(1, frames))),
     target: input.target.trim(),
   };
 

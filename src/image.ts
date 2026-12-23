@@ -323,7 +323,8 @@ export function renderContactSheet(
   const first = frames[0]!;
   assertValidFrame(first);
 
-  const cols = Math.max(1, Math.min(options.cols ?? 3, frames.length));
+  const autoCols = Math.ceil(Math.sqrt(frames.length));
+  const cols = Math.max(1, Math.min(options.cols ?? autoCols, frames.length));
   const rows = Math.ceil(frames.length / cols);
   const gap = Math.max(0, options.gap ?? 4);
   const maxWidth = Math.max(128, options.maxWidth ?? 1280);

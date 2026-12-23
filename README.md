@@ -8,8 +8,8 @@ Works with vanilla HTML5 Canvas, Three.js, PixiJS, Phaser, and any WebGL app.
 
 ## Demo
 
-![One Shot Crown contact sheet](docs/demo-real-game.png)
-*4-frame contact sheet captured from [one-shot-crown](https://github.com/someone-codes-12221/one-shot-crown) (`--frames 4 --interval-ms 250`, exit `0`, zero blank/frozen frames or errors).*
+![2D arena contact sheet](docs/demo-real-game.png)
+*2x2 contact sheet captured from [fixtures/scene-demo.html](fixtures/scene-demo.html) (`--frames 4 --interval-ms 250`, exit `0`, `canvasFound: true`, zero blank/frozen frames or errors).*
 
 | Animated (`exit 0`) | Frozen (`exit 1`) |
 | --- | --- |

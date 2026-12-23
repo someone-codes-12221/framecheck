@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>framecheck demo — 2D arena scene</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #101216;
+      display: grid;
+      place-items: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      border: 1px solid #2a303c;
+      background: #161920;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="arena" width="640" height="360"></canvas>
+  <script>
+    const canvas = document.getElementById("arena");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width;
+    const H = canvas.height;
+    const start = performance.now();
+
+    const enemies = [
+      { baseX: 460, baseY: 110, speed: 1.4, phase: 0.0, size: 18 },
+      { baseX: 520, baseY: 190, speed: 1.8, phase: 1.2, size: 20 },
+      { baseX: 440, baseY: 265, speed: 1.5, phase: 2.4, size: 16 },
+      { baseX: 560, baseY: 145, speed: 1.2, phase: 3.3, size: 17 },
+    ];
+
+    function drawGrid() {
+      ctx.strokeStyle = "#1f242e";
+      ctx.lineWidth = 1;
+      for (let x = 40; x < W; x += 40) {
+        ctx.beginPath();
+        ctx.moveTo(x, 42);
+        ctx.lineTo(x, H);
+        ctx.stroke();
+      }
+      for (let y = 42; y < H; y += 40) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(W, y);
+        ctx.stroke();
+      }
+    }
+
+    function drawHud(t) {
+      ctx.fillStyle = "#1c2029";
+      ctx.fillRect(0, 0, W, 38);
+      ctx.fillStyle = "#2b3240";
+      ctx.fillRect(0, 38, W, 2);
+
+      // HP bar
+      ctx.fillStyle = "#282e3b";
+      ctx.fillRect(16, 12, 140, 14);
+      ctx.fillStyle = "#d9534f";
+      ctx.fillRect(18, 14, 108, 10);
+
+      // Wave / timer label
+      ctx.fillStyle = "#d8dee9";
+      ctx.font = "bold 12px monospace";
+      ctx.fillText("WAVE 03", 174, 23);
+      ctx.fillStyle = "#8f9bb3";
+      ctx.fillText("T+" + t.toFixed(2) + "s", W - 92, 23);
+    }
+
+    function frame(now) {
+      const t = (now - start) / 1000;
+
+      // Dark-matte arena background
+      ctx.fillStyle = "#161920";
+      ctx.fillRect(0, 0, W, H);
+      drawGrid();
+
+      // Player fighter sweeping across the left/center arena
+      const px = 140 + Math.cos(t * 2.4) * 70;
+      const py = 195 + Math.sin(t * 3.1) * 75;
+      const aimAngle = Math.sin(t * 2.0) * 0.45;
+
+      // Expanding slash / impact ring
+      const ringPhase = (t * 1.6) % 1;
+      const ringRadius = 22 + ringPhase * 95;
+      ctx.strokeStyle = `rgba(235, 203, 139, ${(1 - ringPhase) * 0.85})`;
+      ctx.lineWidth = 4 - ringPhase * 2.5;
+      ctx.beginPath();
+      ctx.arc(px + 26, py, ringRadius, -0.9, 0.9);
+      ctx.stroke();
+
+      // Moving projectiles fired toward the enemy wave
+      for (let i = 0; i < 4; i++) {
+        const prog = (t * 1.4 + i * 0.25) % 1;
+        const bx = px + 24 + prog * 390;
+        const by = py + Math.sin(aimAngle + i * 0.2) * (prog * 90);
+        ctx.fillStyle = "#ebcb8b";
+        ctx.beginPath();
+        ctx.arc(bx, by, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#f5f7fa";
+        ctx.fillRect(bx - 12, by - 2, 10, 4);
+      }
+
+      // Enemy wave (high-contrast geometric diamonds)
+      for (const e of enemies) {
+        const ex = e.baseX - ((t * 55 * e.speed) % 210);
+        const ey = e.baseY + Math.sin(t * 3.2 + e.phase) * 34;
+
+        ctx.save();
+        ctx.translate(ex, ey);
+        ctx.rotate(t * 2.5 + e.phase);
+        ctx.fillStyle = "#bf616a";
+        ctx.fillRect(-e.size / 2, -e.size / 2, e.size, e.size);
+        ctx.strokeStyle = "#eceff4";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(-e.size / 2, -e.size / 2, e.size, e.size);
+        ctx.restore();
+      }
+
+      // Player geometric fighter (triangle + core)
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(aimAngle);
+      ctx.fillStyle = "#88c0d0";
+      ctx.beginPath();
+      ctx.moveTo(24, 0);
+      ctx.lineTo(-16, -15);
+      ctx.lineTo(-10, 0);
+      ctx.lineTo(-16, 15);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#eceff4";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+
+      drawHud(t);
+      requestAnimationFrame(frame);
+    }
+
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>
