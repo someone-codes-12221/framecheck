@@ -15,13 +15,15 @@ Works with vanilla HTML5 Canvas, Three.js, PixiJS, Phaser, and any WebGL app.
 
 ## Quickstart
 
+> **Note:** Publishing to the npm registry is pending; install or run directly from GitHub in the meantime.
+
 ```bash
 # 1. Install Chromium for playwright-core (one-time)
 npx playwright-core install chromium
 
 # 2. Verify a live URL or local HTML file/directory
-npx framecheck http://localhost:5173
-npx framecheck fixtures/animated.html --frames 4 --interval-ms 120 --json
+npx github:someone-codes-12221/framecheck http://localhost:5173
+npx github:someone-codes-12221/framecheck fixtures/animated.html --frames 4 --interval-ms 120 --json
 ```
 
 ## CLI Reference
@@ -63,7 +65,7 @@ Add `framecheck` to your MCP client configuration (exposes `framecheck` and `fra
   "mcpServers": {
     "framecheck": {
       "command": "npx",
-      "args": ["-y", "framecheck", "mcp"]
+      "args": ["-y", "github:someone-codes-12221/framecheck", "mcp"]
     }
   }
 }
@@ -83,7 +85,7 @@ jobs:
         with:
           node-version: 22
       - run: npx playwright-core install --with-deps chromium
-      - run: npx framecheck dist/index.html --frames 6 --interval-ms 200 --json
+      - run: npx -y github:someone-codes-12221/framecheck dist/index.html --frames 6 --interval-ms 200 --json
 ```
 
 ## Contributing

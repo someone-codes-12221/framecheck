@@ -2,6 +2,7 @@ node_modules/
 dist/
 .test-dist/
 *.log
+*.tgz
 framecheck-sheet.png
 framecheck-diff.png
 framecheck_Master_Context.md
